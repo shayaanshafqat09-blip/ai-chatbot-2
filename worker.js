@@ -8,7 +8,10 @@ export default {
         const { message } = await request.json();
 
         if (!message) {
-          return Response.json({ error: "Please enter a question." }, { status: 400 });
+          return Response.json(
+            { error: "Please enter a question." },
+            { status: 400 }
+          );
         }
 
         const response = await fetch(
@@ -28,19 +31,22 @@ export default {
         const data = await response.json();
 
         if (!response.ok) {
-        if (!response.ok) {
-  return Response.json({
-    error: "Gemini request failed.",
-    details: data.error?.message || "Unknown Gemini error"
-  }, { status: 502 });
-}
+          return Response.json({
+            error: "Gemini request failed.",
+            details: data.error?.message || "Unknown Gemini error"
+          }, { status: 502 });
         }
 
         return Response.json({
-          reply: data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received."
+          reply:
+            data.candidates?.[0]?.content?.parts?.[0]?.text ||
+            "No response received."
         });
       } catch (error) {
-        return Response.json({ error: "Something went wrong." }, { status: 500 });
+        return Response.json({
+          error: "Something went wrong.",
+          details: error.message
+        }, { status: 500 });
       }
     }
 
