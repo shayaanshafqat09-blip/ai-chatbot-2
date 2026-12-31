@@ -27,7 +27,12 @@ export default {
         const data = await response.json();
 
         if (!response.ok) {
-          return Response.json({ error: "Gemini request failed." }, { status: 502 });
+        if (!response.ok) {
+  return Response.json({
+    error: "Gemini request failed.",
+    details: data.error?.message || "Unknown Gemini error"
+  }, { status: 502 });
+}
         }
 
         return Response.json({
