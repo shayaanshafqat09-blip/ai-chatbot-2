@@ -37,44 +37,68 @@ button{background:#a17b37;color:white;border:0;border-radius:5px;padding:14px 20
 </section>
 
 <section class="panel">
-<h2>Meet the stakeholders</h2>
+<h2>Choose your stakeholder</h2>
+<p style="font:14px/1.7 Arial;color:#777;margin-bottom:20px;">
+  Select a perspective to begin your investigation.
+</p>
+
 <div class="roles">
-<div class="role">
-<h3>Local Community Member</h3>
-<p>Raises concerns about water, farmland and air quality.</p>
+
+<div class="role" onclick="selectStakeholder('Local Community Member')" style="cursor:pointer;border:1px solid #e8e3d8;">
+<h3>👥 Local Community Member</h3>
+<p>Water availability, farmland and air quality.</p>
 </div>
-<div class="role">
-<h3>Regional Economist</h3>
-<p>Explores jobs, exports and economic development.</p>
+
+<div class="role" onclick="selectStakeholder('Regional Economist')" style="cursor:pointer;border:1px solid #e8e3d8;">
+<h3>📈 Regional Economist</h3>
+<p>Jobs, exports and economic development.</p>
 </div>
-<div class="role">
-<h3>Environmental Scientist</h3>
-<p>Examines waste, energy use and habitat impacts.</p>
+
+<div class="role" onclick="selectStakeholder('Environmental Scientist')" style="cursor:pointer;border:1px solid #e8e3d8;">
+<h3>🌱 Environmental Scientist</h3>
+<p>Mining waste, energy use and habitat impacts.</p>
 </div>
+
 </div>
-</section>
+
+<p id="selectedStakeholder" style="margin-top:20px;font-weight:bold;color:#98732f;">
+Please select a stakeholder above.
+</p>
 
 <section class="panel">
 <h2>Ready to investigate?</h2>
-<p>Ask MineralAI questions about Reko Diq, mining, the economy and the environment.</p>
+<p>Ask your selected stakeholder a question about Reko Diq.</p>
 
 <div style="margin-top:20px;">
-  <textarea id="chatInput" placeholder="Ask MineralAI anything..."
-    style="width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;min-height:90px;box-sizing:border-box;"></textarea>
+<textarea id="chatInput" placeholder="Ask your stakeholder anything..."
+style="width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;min-height:90px;box-sizing:border-box;"></textarea>
 
-  <button onclick="sendMessage()"
-    style="margin-top:10px;padding:12px 22px;cursor:pointer;">
-    Ask MineralAI →
-  </button>
+<button onclick="sendMessage()" style="margin-top:10px;padding:12px 22px;cursor:pointer;">
+Ask MineralAI →
+</button>
 
-  <div id="chatReply" style="margin-top:20px;line-height:1.6;"></div>
+<div id="chatReply" style="margin-top:20px;line-height:1.6;"></div>
 </div>
+</section>
 
 <script>
+let selectedRole = "";
+
+function selectStakeholder(role) {
+  selectedRole = role;
+  document.getElementById("selectedStakeholder").textContent =
+    "Selected stakeholder: " + role;
+}
+
 async function sendMessage() {
   const input = document.getElementById("chatInput");
   const reply = document.getElementById("chatReply");
   const message = input.value.trim();
+
+  if (!selectedRole) {
+    reply.textContent = "Please select a stakeholder first.";
+    return;
+  }
 
   if (!message) {
     reply.textContent = "Please enter a question first.";
@@ -88,12 +112,12 @@ async function sendMessage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: "You are MineralAI, an educational assistant for a school investigation about copper mining at Reko Diq in Pakistan. Explain geographical, economic and environmental impacts clearly and accurately. Help students consider different stakeholder perspectives. Question: " + message
+        message: "You are MineralAI. Act as the " + selectedRole +
+        " in a school investigation about copper mining at Reko Diq, Pakistan. Respond from this stakeholder's perspective, explain geographical evidence clearly, and challenge the student's thinking constructively. Student question: " + message
       })
     });
 
     const data = await response.json();
-
     if (!response.ok) throw new Error(data.error);
 
     reply.textContent = data.reply || "No response received.";
@@ -102,6 +126,3 @@ async function sendMessage() {
   }
 }
 </script>
-</main>
-</body>
-</html>
