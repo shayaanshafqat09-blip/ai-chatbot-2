@@ -54,12 +54,57 @@ button{background:#a17b37;color:white;border:0;border-radius:5px;padding:14px 20
 </div>
 </section>
 
+
 <section class="panel">
-<h2>Ready to investigate?</h2>
-<p>Your AI investigation assistant will help you explore the arguments and challenge your understanding.</p>
-<br>
-<button onclick="alert('Your investigation assistant is coming soon!')">Begin investigation →</button>
+  <h2>Ready to investigate?</h2>
+  <p>Ask MineralAI questions about Khewra, salt mining, the economy and the environment.</p>
+
+  <div style="margin-top:20px;">
+    <textarea id="chatInput" placeholder="Ask MineralAI anything..."
+      style="width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;min-height:90px;box-sizing:border-box;"></textarea>
+
+    <button onclick="sendMessage()"
+      style="margin-top:10px;padding:12px 22px;cursor:pointer;">
+      Ask MineralAI →
+    </button>
+
+    <div id="chatReply" style="margin-top:20px;line-height:1.6;"></div>
+  </div>
 </section>
+
+<script>
+async function sendMessage() {
+  const input = document.getElementById("chatInput");
+  const reply = document.getElementById("chatReply");
+  const message = input.value.trim();
+
+  if (!message) {
+    reply.textContent = "Please enter a question first.";
+    return;
+  }
+
+  reply.textContent = "MineralAI is thinking...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "You are MineralAI, an educational assistant for a school investigation about salt mining at Khewra Salt Mine in Pakistan. Explain geographical, economic and environmental impacts clearly and accurately. Help students consider different stakeholder perspectives. Question: " + message
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error);
+
+    reply.textContent = data.reply || "No response received.";
+  } catch (error) {
+    reply.textContent = "Sorry! Something went wrong. Please try again.";
+  }
+}
+</script>
+
 </main>
 </body>
 </html>
