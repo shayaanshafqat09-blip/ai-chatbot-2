@@ -37,6 +37,7 @@ button{background:#a17b37;color:white;border:0;border-radius:5px;padding:14px 20
 </section>
 
 <section class="panel">
+
 <h2>Choose your stakeholder</h2>
 <p style="font:14px/1.7 Arial;color:#777;margin-bottom:20px;">
   Select a perspective to begin your Khewra investigation.
@@ -70,62 +71,124 @@ Please select a stakeholder above.
 <p>Ask your selected stakeholder about Khewra Salt Mine.</p>
 
 <div style="margin-top:20px;">
+<div id="chatHistory" style="margin-bottom:20px;"></div>
+
 <textarea id="chatInput" placeholder="Ask your stakeholder anything..."
 style="width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;min-height:90px;box-sizing:border-box;"></textarea>
 
-<button onclick="sendMessage()" style="margin-top:10px;padding:12px 22px;cursor:pointer;">
+<button id="sendButton" onclick="sendMessage()" style="margin-top:10px;padding:12px 22px;cursor:pointer;">
 Ask MineralAI →
 </button>
-
-<div id="chatReply" style="margin-top:20px;line-height:1.6;"></div>
 </div>
 </section>
 
 <script>
 let selectedRole = "";
+let conversations = {};
 
 function selectStakeholder(role) {
   selectedRole = role;
+
+  if (!conversations[role]) {
+    conversations[role] = [];
+  }
+
   document.getElementById("selectedStakeholder").textContent =
     "Selected stakeholder: " + role;
+
+  renderHistory();
+}
+
+function renderHistory() {
+  const history = document.getElementById("chatHistory");
+  history.innerHTML = "";
+
+  if (!selectedRole) return;
+
+  conversations[selectedRole].forEach(m => {
+    const bubble = document.createElement("div");
+
+    bubble.style.cssText =
+      "padding:14px;margin:12px 0;border-radius:10px;line-height:1.6;white-space:pre-wrap;" +
+      (m.sender === "You"
+        ? "background:#f3ead8;text-align:right;margin-left:15%;"
+        : "background:#f5f5f2;text-align:left;margin-right:15%;");
+
+    bubble.textContent = m.sender + ": " + m.text;
+    history.appendChild(bubble);
+  });
 }
 
 async function sendMessage() {
   const input = document.getElementById("chatInput");
-  const reply = document.getElementById("chatReply");
+  const button = document.getElementById("sendButton");
   const message = input.value.trim();
 
   if (!selectedRole) {
-    reply.textContent = "Please select a stakeholder first.";
+    alert("Please select a stakeholder first.");
     return;
   }
 
   if (!message) {
-    reply.textContent = "Please enter a question first.";
+    alert("Please enter a question first.");
     return;
   }
 
-  reply.textContent = "MineralAI is thinking...";
+  const messages = conversations[selectedRole];
+
+  messages.push({ sender: "You", text: message });
+  input.value = "";
+  renderHistory();
+
+  button.disabled = true;
+  button.textContent = "Thinking...";
+
+  const context = messages
+    .map(m => m.sender + ": " + m.text)
+    .join("\n\n");
 
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: "You are MineralAI. Act as the " + selectedRole +
-        " in a school investigation about salt mining at Khewra Salt Mine, Pakistan. Respond from this stakeholder's perspective, explain geographical evidence clearly, and challenge the student's thinking constructively. Student question: " + message
+        message:
+          "You are MineralAI. Act as the " + selectedRole +
+          " in a school investigation about salt mining at Khewra Salt Mine, Pakistan. " +
+          "Respond from this stakeholder's perspective, explain geographical evidence clearly, " +
+          "remember the previous conversation, and challenge the student's thinking constructively.\n\n" +
+          "Conversation:\n" + context +
+          "\n\nRespond to the latest question."
       })
     });
 
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error);
 
-    reply.textContent = data.reply || "No response received.";
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+
+    messages.push({
+      sender: selectedRole,
+      text: data.reply || "No response received."
+    });
+
+    renderHistory();
+
   } catch (error) {
-    reply.textContent = "Sorry! Something went wrong. Please try again.";
+    messages.push({
+      sender: selectedRole,
+      text: "Sorry! Something went wrong. Please try again."
+    });
+
+    renderHistory();
+  } finally {
+    button.disabled = false;
+    button.textContent = "Ask MineralAI →";
   }
 }
 </script>
+
 
 </main>
 </body>
